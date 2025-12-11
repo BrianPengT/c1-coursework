@@ -9,9 +9,7 @@ description = "Full-stack 5-dimensional numerical interpolation."
 readme = "README.md"
 requires-python = ">=3.10"
 
-authors = [
-    {name = "Brian Peng", email = "tp534@cam.ac.uk"}
-]
+authors = [{name = "Brian Peng", email = "tp534@cam.ac.uk"}]
 
 dependencies = [
     "numpy",
@@ -19,6 +17,7 @@ dependencies = [
     "torch",
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
+    "scikit-learn",
 ]
 
 [project.urls]
