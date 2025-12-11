@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fivedreg"
+version = "0.1.0"
+description = "Full-stack 5-dimensional numerical interpolation."
+readme = "README.md"
+requires-python = ">=3.10"
+
+authors = [
+    {name = "Brian Peng", email = "tp534@cam.ac.uk"}
+]
+
+dependencies = [
+    "numpy",
+    "pandas",
+    "torch",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+
+[project.urls]
+"Documentation" = "https://to-be-configured-later" # To be configured later
+"Source" = "https://gitlab.developers.cam.ac.uk/phy/data-intensive-science-mphil/assessments/c1_coursework/tp534"
+
+[tool.setuptools.packages.find]
+where = ["."]
