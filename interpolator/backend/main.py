@@ -1,6 +1,7 @@
 import os
 import numpy as np
 from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from fivedreg.data import load_dataset, split_and_standardize
@@ -8,6 +9,16 @@ from fivedreg.model import Interpolator
 
 # Initialize FastAPI app
 app = FastAPI(title="5D Interpolator Backend")
+
+# Add CORS middleware to allow frontend requests
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 UPLOAD_DIR = "uploaded_data" 
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
@@ -54,6 +65,7 @@ async def upload_data(file: UploadFile = File(...)):
     
     Returns:
     - message: str, confirmation message with the saved file path.
+    - preview: dict, dataset statistics including cleaned sample count and scaler statistics.
     """
     global data_path
     if not file.filename.endswith(".pkl"):
@@ -66,9 +78,28 @@ async def upload_data(file: UploadFile = File(...)):
             f.write(content)
         
         data_path = file_path
+        
+        # Load and preprocess to get statistics
+        X, y = load_dataset(file_path)
+        splits = split_and_standardize(X, y)
+        
+        # Extract statistics from scalers
+        preview = {
+            "num_samples": X.shape[0],
+            "num_features": X.shape[1],
+            "feature_means": splits['scaler_X'].mean_.tolist(),
+            "feature_stds": splits['scaler_X'].scale_.tolist(),
+            "target_mean": float(splits['scaler_y'].mean_[0]),
+            "target_std": float(splits['scaler_y'].scale_[0])
+        }
+        
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to upload file: {e}")
-    return {"message": f"File uploaded successfully to {file_path}."}
+    
+    return {
+        "message": f"File uploaded successfully to {file_path}.",
+        "preview": preview
+    }
 
 @app.post("/train")
 def train_interpolator(config: TrainConfig):
