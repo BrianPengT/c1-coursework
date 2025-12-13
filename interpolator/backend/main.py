@@ -42,11 +42,13 @@ class TrainConfig(BaseModel):
     Parameters:
     - max_iterations: int = 200, maximum number of training iterations.
     - learning_rate: float = 0.001, learning rate for Adam optimizer.
+    - batch_size: int = 256, training batch size.
     - hidden_depth: int = 3, number of hidden layers in the MLP.
     - hidden_dim: int = 64, number of neurons in each hidden layer.
     """
     max_iterations: int = 200
     learning_rate: float = 0.001
+    batch_size: int = 256
     hidden_depth: int = 3
     hidden_dim: int = 64
     
@@ -133,7 +135,7 @@ def train_interpolator(config: TrainConfig):
         raise HTTPException(status_code=500, detail=f"Server error loading or preprocessing dataset: {e}")
     
     try:
-        model = Interpolator(max_epochs=config.max_iterations,
+        model = Interpolator(max_epochs=config.max_iterations, batch_size=config.batch_size,
                              mlp_kwargs={"hidden_layers": [config.hidden_dim] * config.hidden_depth},
                              opt_kwargs={"lr": config.learning_rate})
         model.fit(X_train, y_train, X_val, y_val, verbose=True)

@@ -14,6 +14,7 @@ interface DatasetPreview {
 interface TrainingConfig {
   max_iterations: number;
   learning_rate: number;
+  batch_size: number;
   hidden_depth: number;
   hidden_dim: number;
 }
@@ -38,6 +39,7 @@ export default function Home() {
   const [trainingConfig, setTrainingConfig] = useState<TrainingConfig>({
     max_iterations: 200,
     learning_rate: 0.001,
+    batch_size: 256,
     hidden_depth: 3,
     hidden_dim: 64,
   });
@@ -129,6 +131,30 @@ export default function Home() {
   };
 
   const handleTraining = async () => {
+    // Validate training parameters
+    const errors: string[] = [];
+    
+    if (trainingConfig.max_iterations < 1) {
+      errors.push('Max Iterations must be ≥ 1');
+    }
+    if (trainingConfig.learning_rate < 1e-6 || trainingConfig.learning_rate > 1) {
+      errors.push('Learning Rate must be between 1e-6 and 1');
+    }
+    if (trainingConfig.batch_size < 1) {
+      errors.push('Batch Size must be ≥ 1');
+    }
+    if (trainingConfig.hidden_depth < 1) {
+      errors.push('Hidden Depth must be ≥ 1');
+    }
+    if (trainingConfig.hidden_dim < 1) {
+      errors.push('Hidden Dimension must be ≥ 1');
+    }
+
+    if (errors.length > 0) {
+      setTrainingResult(`✗ Validation Error:\n${errors.join('\n')}`);
+      return;
+    }
+
     setIsTraining(true);
     setTrainingResult('Training in progress...');
 
@@ -285,7 +311,7 @@ export default function Home() {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Max Iterations
+                  Max Iterations <span className="text-xs text-gray-500 dark:text-gray-400">(≥ 1)</span>
                 </label>
                 <input
                   type="number"
@@ -298,7 +324,7 @@ export default function Home() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Learning Rate
+                  Learning Rate <span className="text-xs text-gray-500 dark:text-gray-400">(1e-6 to 1)</span>
                 </label>
                 <input
                   type="number"
@@ -306,14 +332,27 @@ export default function Home() {
                   value={trainingConfig.learning_rate}
                   onChange={(e) => handleTrainingConfigChange('learning_rate', e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  min="0.0001"
+                  min="0.000001"
                   max="1"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Hidden Depth (layers)
+                  Batch Size <span className="text-xs text-gray-500 dark:text-gray-400">(≥ 1)</span>
+                </label>
+                <input
+                  type="number"
+                  value={trainingConfig.batch_size}
+                  onChange={(e) => handleTrainingConfigChange('batch_size', e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  min="1"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Hidden Depth <span className="text-xs text-gray-500 dark:text-gray-400">(≥ 1 layers)</span>
                 </label>
                 <input
                   type="number"
@@ -321,28 +360,26 @@ export default function Home() {
                   onChange={(e) => handleTrainingConfigChange('hidden_depth', e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                   min="1"
-                  max="10"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Hidden Dimension (neurons)
+                  Hidden Dimension <span className="text-xs text-gray-500 dark:text-gray-400">(≥ 1 neurons)</span>
                 </label>
                 <input
                   type="number"
                   value={trainingConfig.hidden_dim}
                   onChange={(e) => handleTrainingConfigChange('hidden_dim', e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  min="8"
-                  max="512"
+                  min="1"
                 />
               </div>
             </div>
 
             {trainingResult && (
               <div className={`mt-4 p-3 rounded ${trainingResult.startsWith('✗') ? 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-200' : 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-200'}`}>
-                {trainingResult}
+                <pre className="whitespace-pre-wrap font-sans">{trainingResult}</pre>
               </div>
             )}
 

@@ -43,6 +43,10 @@ def train_model(X_train: np.ndarray, y_train: np.ndarray, X_val: np.ndarray, y_v
     - max_epochs: int, maximum number of training epochs.
     - patience: (optional) int, epochs to wait for improvement before early stopping.
     - mlp_kwargs: dict, keyword arguments for MLP model.
+        - in_dim: int, input feature dimension.
+        - hidden_layers: list of int, sizes of hidden layers.
+        - out_dim: int, output dimension.
+        - act: torch.nn activation class, activation function.
     - opt_kwargs: dict, keyword arguments for Adam optimizer.
     - seed: (optional) int, random seed for reproducibility.
     - verbose: bool, whether to print training progress.
@@ -131,7 +135,17 @@ class Interpolator:
     """Wrapper class to provide a fit(X, y) and predict(X) interface for the PyTorch MLP. This class assumes that the input data is already standardized.
     
     Parameters:
-    - kwargs: keyword arguments for training the model (except verbose). 
+    - batch_size: int, training batch size.
+    - max_epochs: int, maximum number of training epochs.
+    - patience: (optional) int, epochs to wait for improvement before early stopping.
+    - mlp_kwargs: dict, keyword arguments for MLP model.
+        - in_dim: int, input feature dimension.
+        - hidden_layers: list of int, sizes of hidden layers.
+        - out_dim: int, output dimension.
+        - act: torch.nn activation class, activation function.
+    - opt_kwargs: dict, keyword arguments for Adam optimizer.
+    - seed: (optional) int, random seed for reproducibility.
+    - verbose_epoch: int, frequency of verbose output in number of epochs.
     """
     def __init__(self, **kwargs):
         self.kwargs = kwargs
