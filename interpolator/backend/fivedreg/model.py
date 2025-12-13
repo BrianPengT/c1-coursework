@@ -4,6 +4,7 @@ from torch.utils.data import TensorDataset, DataLoader
 from torch.optim import Adam
 import numpy as np
 from sklearn.metrics import mean_squared_error, r2_score
+from typing import Optional, List
 
 DEVICE = torch.device('cpu')
 
@@ -16,7 +17,7 @@ class MLP(nn.Module):
     - out_dim: int, output dimension.
     - act: torch.nn activation class, activation function.
     """
-    def __init__(self, in_dim=5, hidden_layers=[64, 64, 64], out_dim=1, act=nn.ReLU):
+    def __init__(self, in_dim: int=5, hidden_layers: List[int]=[64, 64, 64], out_dim: int=1, act: nn.Module=nn.ReLU):
         super().__init__()
         
         layers = [nn.Linear(in_dim, hidden_layers[0]), act()]
@@ -30,9 +31,9 @@ class MLP(nn.Module):
         return self.net(x)
 
 def train_model(X_train: np.ndarray, y_train: np.ndarray, X_val: np.ndarray, y_val: np.ndarray, 
-                batch_size=256, max_epochs=200, patience=None,
-                mlp_kwargs={}, opt_kwargs={}, seed=0, verbose=False, 
-                verbose_epoch=20):
+                batch_size: int=256, max_epochs: int=200, patience: Optional[int]=None,
+                mlp_kwargs: dict={}, opt_kwargs: dict={}, seed: Optional[int]=0, verbose: bool=False, 
+                verbose_epoch: int=20):
     """Trains the MLP model on provided training and validation data, using MSE loss and Adam optimizer.
     
     Parameters:
@@ -138,7 +139,7 @@ class Interpolator:
 
     def fit(self,
             X_train: np.ndarray, y_train: np.ndarray, X_val: np.ndarray, y_val: np.ndarray,
-            verbose=False):
+            verbose: bool=False):
         """Trains the MLP using the given training and validation data.
         
         Parameters:

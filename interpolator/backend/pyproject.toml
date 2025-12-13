@@ -19,6 +19,8 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "scikit-learn",
     "python-multipart",
+    "pytest",
+    "pytest-dependency",
 ]
 
 [project.urls]

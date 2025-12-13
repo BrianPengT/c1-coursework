@@ -1,8 +1,6 @@
 import numpy as np
-import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
-import warnings
 import pickle
 
 N_FEATURES = 5
@@ -51,7 +49,7 @@ def load_dataset(filepath: str):
     return X_clean, y_clean
 
 
-def split_and_standardize(X: np.ndarray, y: np.ndarray, test_size=0.2, val_size=0.2, random_state=0):
+def split_and_standardize(X: np.ndarray, y: np.ndarray, test_size: float=0.2, val_size: float=0.2, random_state: int=0):
     """Splits data into train/validation/test and standardizes features.
 
     Parameters:
