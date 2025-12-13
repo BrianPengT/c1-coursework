@@ -4,6 +4,9 @@ import numpy as np
 from fivedreg.data_generator import generate_dataset
 from fivedreg.data import load_dataset, split_and_standardize
 from fivedreg.model import Interpolator
+import os
+import subprocess
+import sys
 
 split = None
 
@@ -20,7 +23,27 @@ def test_data_generator(shared_tmp):
     n_samples = 200
     means = [1, 2, 3, 4, 5]
     stds = [0.5, 1.0, 1.5, 2.0, 2.5]
-    generate_dataset(n_samples=n_samples, means=means, stds=stds, missing_values=True, save_path=shared_tmp / "test_dataset_good.pkl")
+    
+    with pytest.raises(ValueError, match="Failed to convert means or stds to numpy arrays"):
+        generate_dataset(n_samples=n_samples, means=["a", 2, 3, 4, 5], stds=stds)
+    with pytest.raises(ValueError, match="Means and stds must be lists of length 5."):
+        generate_dataset(n_samples=n_samples, means=[1, 2, 3], stds=stds)
+    with pytest.raises(ValueError, match="n_samples must be at least 10."):
+        generate_dataset(n_samples=5, means=means, stds=stds)
+    
+    script_path = os.path.join(os.path.dirname(__file__), '..', 'fivedreg', 'data_generator.py')
+    subprocess.run([sys.executable, script_path,
+                    '--samples', str(n_samples),
+                    '--means'] + list(map(str, means)) +
+                    ['--stds'] + list(map(str, stds)) +
+                    ['--missing',
+                    '--output', str(shared_tmp / "test_dataset_good.pkl")],
+                   check=True)
+    generate_dataset(n_samples=n_samples,
+                     means=means, stds=stds,
+                     missing_values=True, save_path=shared_tmp / "test_dataset_good_copy.pkl")
+    assert open(shared_tmp / "test_dataset_good.pkl", 'rb').read() == open(shared_tmp / "test_dataset_good_copy.pkl", 'rb').read()
+    
     with open(shared_tmp / "test_dataset_good.pkl", 'rb') as f:
         data = pickle.load(f)
     X, y = data['X'], data['y']
@@ -28,6 +51,10 @@ def test_data_generator(shared_tmp):
     assert y.shape == (n_samples, 1)
     assert np.isnan(X).any() or np.isnan(y).any()
     
+    with open(shared_tmp / "useless.txt", 'wb') as f:
+        f.write(b"A useless string.")
+    with open(shared_tmp / "test_dataset_bad0.pkl", 'wb') as f:
+        pickle.dump({'X': X[:, :4], 'y': "A useless string"}, f)
     with open(shared_tmp / "test_dataset_bad1.pkl", 'wb') as f:
         pickle.dump({'X': X[:, :4], 'y': y}, f)
     with open(shared_tmp / "test_dataset_bad2.pkl", 'wb') as f:
@@ -39,6 +66,10 @@ def test_load_dataset(shared_tmp):
     """Test the dataset loading and error handling.
     """
     print("Testing dataset loading...")
+    with pytest.raises(ValueError, match="Failed to load or parse .pkl file"):
+        load_dataset(shared_tmp / "useless.txt")
+    with pytest.raises(ValueError, match="Failed to convert X or y to numpy arrays"):
+        load_dataset(shared_tmp / "test_dataset_bad0.pkl")
     with pytest.raises(ValueError, match="Input features must be 5-dimensional"):
         load_dataset(shared_tmp / "test_dataset_bad1.pkl")
     with pytest.raises(ValueError, match="Number of samples in X and y must match"):
@@ -84,14 +115,16 @@ def test_split_and_standardize(shared_tmp):
 def test_Interpolator():
     print("Testing Interpolator...")
     global split
-    try:
-        X_train, y_train = split['X_train'], split['y_train']
-        X_val, y_val = split['X_val'], split['y_val']
-        X_test, y_test = split['X_test'], split['y_test']
-        X_scaler, y_scaler = split['scaler_X'], split['scaler_y']
-    except Exception as e:
-        pytest.fail(f"Failed to retrieve split data: {e}")
-    model = Interpolator()
+    X_train, y_train = split['X_train'], split['y_train']
+    X_val, y_val = split['X_val'], split['y_val']
+    X_test, y_test = split['X_test'], split['y_test']
+    X_scaler, y_scaler = split['scaler_X'], split['scaler_y']
+
+    model = Interpolator(patience=3, max_epochs=500, seed=0)
+    with pytest.raises(RuntimeError, match="Model has not been fitted yet"):
+        model.predict(X_test)
+    with pytest.raises(RuntimeError, match="Model has not been fitted yet"):
+        model.evaluate(X_test, y_test)
     model.fit(X_train, y_train, X_val, y_val, verbose=True)
     y_pred = model.predict(X_test)
     assert y_pred.shape == y_test.shape

@@ -21,6 +21,8 @@ dependencies = [
     "python-multipart",
     "pytest",
     "pytest-dependency",
+    "httpx",
+    "pytest-cov",
 ]
 
 [project.urls]

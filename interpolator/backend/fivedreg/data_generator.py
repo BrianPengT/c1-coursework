@@ -23,8 +23,8 @@ def generate_dataset(n_samples: int=1000,
     """
     np.random.seed(seed)
     try:
-        means = np.asarray(means)
-        stds = np.asarray(stds)
+        means = np.asarray(means, dtype=np.float32)
+        stds = np.asarray(stds, dtype=np.float32)
     except Exception as e:
         raise ValueError(f"Failed to convert means or stds to numpy arrays: {e}")
     if means.shape != (5,) or stds.shape != (5,):
