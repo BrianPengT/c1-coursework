@@ -11,7 +11,7 @@ echo "=================================="
 for port in 8000 3000; do
   if ss -ltn | grep -q ":$port "; then
     echo "❌ Port $port already in use. Stop existing processes first:"
-    echo "   pkill -f 'uvicorn main:app' && pkill -f 'next dev'"
+    echo "   pkill -f 'uvicorn main:app|next dev'"
     exit 1
   fi
 done
@@ -38,7 +38,13 @@ cd ..
 # Wait for services (use ss to detect actual listeners)
 echo "⏳ Waiting for services..."
 for i in {1..20}; do
-  BACKEND_PID=$(ss -ltnp 2>/dev/null | awk '/:8000 / && /pid=/ {match($0,/pid=([0-9]+)/,a); print a[1]; exit}')
+  # Prefer the uvicorn pid detection with "uvicorn" in the process name
+  BACKEND_PID=$(ss -ltnp 2>/dev/null | awk '
+    /:8000 / {
+      if (match($0, /"uvicorn",pid=([0-9]+)/,a)) { print a[1]; exit }
+      if (match($0, /pid=([0-9]+).*uvicorn/,a)) { print a[1]; exit }
+      if (match($0, /pid=([0-9]+)/,a)) { print a[1]; exit }
+    }')
   FRONTEND_PID=$(ss -ltnp 2>/dev/null | awk '/:3000 / && /pid=/ {match($0,/pid=([0-9]+)/,a); print a[1]; exit}')
   [[ -n "$BACKEND_PID" && -n "$FRONTEND_PID" ]] && break
   sleep 0.5
@@ -60,7 +66,7 @@ echo ""
 echo "📝 Logs: backend/backend.log, frontend/frontend.log"
 echo ""
 echo "🛑 To stop:"
-echo "   pkill -f 'uvicorn main:app' && pkill -f 'next dev'"
+echo "   pkill -f 'uvicorn main:app|next dev'"
 echo ""
 echo "PIDs: Backend=$BACKEND_PID Frontend=$FRONTEND_PID"
 echo ""
