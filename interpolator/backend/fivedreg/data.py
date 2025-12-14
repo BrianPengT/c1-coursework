@@ -6,14 +6,19 @@ import pickle
 N_FEATURES = 5
 
 def load_dataset(filepath: str):
-    """Loads 5D dataset from a .pkl file, validates dimensions, and handles missing data.
+    """Load a 5D dataset from disk, validate dimensions, and drop missing rows.
 
-    Parameters:
-    - filepath: str, path to the .pkl file containing {'X': features_array, 'y': target_array}.
+    Parameters
+    ----------
+    filepath : str
+        Path to a ``.pkl`` file containing a dict with keys ``'X'`` and ``'y'``.
 
-    Returns:
-    - X_clean: np.ndarray (n_samples_clean, 5): Cleaned feature array.
-    - y_clean: np.ndarray (n_samples_clean, 1): Cleaned target array.
+    Returns
+    -------
+    np.ndarray
+        Cleaned feature array with shape ``(n_samples_clean, 5)``.
+    np.ndarray
+        Cleaned target array with shape ``(n_samples_clean, 1)``.
     """
     print(f"Loading data from {filepath}...")
     
@@ -50,16 +55,26 @@ def load_dataset(filepath: str):
 
 
 def split_and_standardize(X: np.ndarray, y: np.ndarray, test_size: float=0.2, val_size: float=0.2, random_state: int=0):
-    """Splits data into train/validation/test and standardizes features.
+    """Split data into train/validation/test and standardize features and targets.
 
-    Parameters:
-    - X, y: np.ndarray, cleaned feature and target arrays.
-    - test_size: float, proportion of data for the test set.
-    - val_size: float, proportion of data for the validation set (out of the original total).
-    - random_state: int, random seed for splitting.
+    Parameters
+    ----------
+    X : np.ndarray
+        Cleaned feature array.
+    y : np.ndarray
+        Cleaned target array.
+    test_size : float, default=0.2
+        Proportion of samples assigned to the test split.
+    val_size : float, default=0.2
+        Proportion of samples assigned to the validation split (w.r.t. the full dataset).
+    random_state : int, default=0
+        Random seed for the splits.
 
-    Returns:
-    - dict, a dictionary containing standardized splits and the fitted scaler.
+    Returns
+    -------
+    dict
+        Dictionary with standardized splits (``X_train``, ``y_train``, ``X_val``, ``y_val``, ``X_test``, ``y_test``)
+        and fitted scalers (``scaler_X``, ``scaler_y``).
     """
     total_size = X.shape[0]
     val_size_int = int(total_size * val_size)

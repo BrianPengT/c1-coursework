@@ -17,7 +17,12 @@ def shared_tmp(tmp_path_factory):
 
 @pytest.mark.dependency()
 def test_data_generator(shared_tmp):
-    """Test the data generator function to ensure it creates data with correct shapes and missing values.
+    """Ensure the data generator produces correctly shaped data and handles errors.
+
+    Parameters
+    ----------
+    shared_tmp : pathlib.Path
+        Shared temporary directory for test artifacts.
     """
     print("Testing data generator...")
     n_samples = 200
@@ -63,7 +68,12 @@ def test_data_generator(shared_tmp):
     
 @pytest.mark.dependency(depends=["test_data_generator"])
 def test_load_dataset(shared_tmp):
-    """Test the dataset loading and error handling.
+    """Validate dataset loading logic and error handling paths.
+
+    Parameters
+    ----------
+    shared_tmp : pathlib.Path
+        Shared temporary directory containing prepared pickle files.
     """
     print("Testing dataset loading...")
     with pytest.raises(ValueError, match="Failed to load or parse .pkl file"):
@@ -84,7 +94,12 @@ def test_load_dataset(shared_tmp):
 
 @pytest.mark.dependency(depends=["test_load_dataset"])
 def test_split_and_standardize(shared_tmp):
-    """Test the data splitting and standardization process.
+    """Check the split-and-standardize utility for correct sizes and scaling.
+
+    Parameters
+    ----------
+    shared_tmp : pathlib.Path
+        Shared temporary directory containing prepared pickle files.
     """
     print("Testing data splitting and standardization...")
     X_clean, y_clean = load_dataset(shared_tmp / "test_dataset_good.pkl")

@@ -9,13 +9,18 @@ from typing import Optional, List
 DEVICE = torch.device('cpu')
 
 class MLP(nn.Module):
-    """A Multi-Layer Perceptron.
-    
-    Parameters:
-    - in_dim: int, input feature dimension.
-    - hidden_layers: list of int, sizes of hidden layers.
-    - out_dim: int, output dimension.
-    - act: torch.nn activation class, activation function.
+    """Multi-layer perceptron used for interpolation.
+
+    Parameters
+    ----------
+    in_dim : int, default=5
+        Input feature dimension.
+    hidden_layers : list of int, default=[64, 64, 64]
+        Width of each hidden layer.
+    out_dim : int, default=1
+        Output dimension.
+    act : torch.nn.Module, default=torch.nn.ReLU
+        Activation class applied after each linear layer except the last.
     """
     def __init__(self, in_dim: int=5, hidden_layers: List[int]=[64, 64, 64], out_dim: int=1, act: nn.Module=nn.ReLU):
         super().__init__()
@@ -34,23 +39,39 @@ def train_model(X_train: np.ndarray, y_train: np.ndarray, X_val: np.ndarray, y_v
                 batch_size: int=256, max_epochs: int=200, patience: Optional[int]=None,
                 mlp_kwargs: dict={}, opt_kwargs: dict={}, seed: Optional[int]=0, verbose: bool=False, 
                 verbose_epoch: int=20):
-    """Trains the MLP model on provided training and validation data, using MSE loss and Adam optimizer.
-    
-    Parameters:
-    - X_train, y_train: np.ndarray, training feature and target arrays.
-    - X_val, y_val: np.ndarray, validation feature and target arrays.
-    - batch_size: int, training batch size.
-    - max_epochs: int, maximum number of training epochs.
-    - patience: (optional) int, epochs to wait for improvement before early stopping.
-    - mlp_kwargs: dict, keyword arguments for MLP model.
-        - in_dim: int, input feature dimension.
-        - hidden_layers: list of int, sizes of hidden layers.
-        - out_dim: int, output dimension.
-        - act: torch.nn activation class, activation function.
-    - opt_kwargs: dict, keyword arguments for Adam optimizer.
-    - seed: (optional) int, random seed for reproducibility.
-    - verbose: bool, whether to print training progress.
-    - verbose_epoch: int, frequency of verbose output in number of epochs.
+    """Train an MLP on standardized data using MSE loss and Adam.
+
+    Parameters
+    ----------
+    X_train : np.ndarray
+        Training feature array.
+    y_train : np.ndarray
+        Training target array.
+    X_val : np.ndarray
+        Validation feature array.
+    y_val : np.ndarray
+        Validation target array.
+    batch_size : int, default=256
+        Training batch size.
+    max_epochs : int, default=200
+        Maximum number of epochs.
+    patience : int or None, optional
+        Number of epochs without validation improvement before early stopping. ``None`` disables early stopping.
+    mlp_kwargs : dict, optional
+        Keyword arguments forwarded to ``MLP``.
+    opt_kwargs : dict, optional
+        Keyword arguments forwarded to ``torch.optim.Adam``.
+    seed : int or None, default=0
+        Random seed for reproducibility. ``None`` leaves the global seed unchanged.
+    verbose : bool, default=False
+        If ``True``, print training progress.
+    verbose_epoch : int, default=20
+        Epoch interval at which progress is printed when ``verbose`` is ``True``.
+
+    Returns
+    -------
+    torch.nn.Module
+        Trained model with the best validation checkpoint loaded.
     """
     
     if seed is not None:
@@ -132,20 +153,24 @@ def train_model(X_train: np.ndarray, y_train: np.ndarray, X_val: np.ndarray, y_v
     return model.cpu()
 
 class Interpolator:
-    """Wrapper class to provide a fit(X, y) and predict(X) interface for the PyTorch MLP. This class assumes that the input data is already standardized.
-    
-    Parameters:
-    - batch_size: int, training batch size.
-    - max_epochs: int, maximum number of training epochs.
-    - patience: (optional) int, epochs to wait for improvement before early stopping.
-    - mlp_kwargs: dict, keyword arguments for MLP model.
-        - in_dim: int, input feature dimension.
-        - hidden_layers: list of int, sizes of hidden layers.
-        - out_dim: int, output dimension.
-        - act: torch.nn activation class, activation function.
-    - opt_kwargs: dict, keyword arguments for Adam optimizer.
-    - seed: (optional) int, random seed for reproducibility.
-    - verbose_epoch: int, frequency of verbose output in number of epochs.
+    """Provide a scikit-learn-like interface around the PyTorch MLP.
+
+    Parameters
+    ----------
+    batch_size : int, default=256
+        Training batch size.
+    max_epochs : int, default=200
+        Maximum number of epochs.
+    patience : int or None, optional
+        Number of epochs without improvement before early stopping. ``None`` disables early stopping.
+    mlp_kwargs : dict, optional
+        Keyword arguments for the underlying ``MLP``.
+    opt_kwargs : dict, optional
+        Keyword arguments for ``torch.optim.Adam``.
+    seed : int or None, optional
+        Random seed for reproducibility. ``None`` leaves the global seed unchanged.
+    verbose_epoch : int, default=20
+        Epoch interval for verbose output when enabled.
     """
     def __init__(self, **kwargs):
         self.kwargs = kwargs
@@ -154,26 +179,41 @@ class Interpolator:
     def fit(self,
             X_train: np.ndarray, y_train: np.ndarray, X_val: np.ndarray, y_val: np.ndarray,
             verbose: bool=False):
-        """Trains the MLP using the given training and validation data.
-        
-        Parameters:
-        - X_train, y_train: np.ndarray, training feature and target arrays.
-        - X_val, y_val: np.ndarray, validation feature and target arrays.
-        
-        Returns:
-        - self
+        """Train the wrapped MLP on standardized data.
+
+        Parameters
+        ----------
+        X_train : np.ndarray
+            Training feature array.
+        y_train : np.ndarray
+            Training target array.
+        X_val : np.ndarray
+            Validation feature array.
+        y_val : np.ndarray
+            Validation target array.
+        verbose : bool, default=False
+            If ``True``, print training progress.
+
+        Returns
+        -------
+        Interpolator
+            Instance with a fitted model.
         """
         self.model = train_model(X_train, y_train, X_val, y_val, verbose=verbose, **self.kwargs)
         return self
 
     def predict(self, X: np.ndarray):
-        """Makes predictions on new, standardized data.
-        
-        Parameters:
-        - X: np.ndarray (n_samples, 5), feature array.
-        
-        Returns:
-        - np.ndarray (n_samples, 1), predicted target values.
+        """Generate predictions for standardized feature inputs.
+
+        Parameters
+        ----------
+        X : np.ndarray
+            Standardized feature array with shape ``(n_samples, 5)``.
+
+        Returns
+        -------
+        np.ndarray
+            Predicted targets with shape ``(n_samples, 1)``.
         """
         if self.model is None:
             raise RuntimeError("Model has not been fitted yet. Call .fit() first.")
@@ -186,15 +226,21 @@ class Interpolator:
         return predictions_tensor.cpu().numpy()
     
     def evaluate(self, X: np.ndarray, y: np.ndarray):
-        """Evaluates the model on given standardized data using MSE loss and R2 score.
-        
-        Parameters:
-        - X: np.ndarray (n_samples, 5), feature array.
-        - y: np.ndarray (n_samples, 1), target array.
-        
-        Returns:
-        - mse: float, Mean Squared Error.
-        - r2: float, R2 Score.
+        """Evaluate the fitted model on standardized data.
+
+        Parameters
+        ----------
+        X : np.ndarray
+            Standardized feature array with shape ``(n_samples, 5)``.
+        y : np.ndarray
+            Standardized target array with shape ``(n_samples, 1)``.
+
+        Returns
+        -------
+        float
+            Mean squared error.
+        float
+            R2 score.
         """
         if self.model is None:
             raise RuntimeError("Model has not been fitted yet. Call .fit() first.")

@@ -8,18 +8,29 @@ def generate_dataset(n_samples: int=1000,
                      means=[0, 0, 0, 0, 0], stds=[1, 1, 1, 1, 1],
                      noise_level: float=0.0, seed: int=0, missing_values: bool=False,
                      save_path: Optional[str]=None):
-    """Generate a synthetic 5D dataset with a known function.
-    
-    Parameters:
-    - n_samples: int, number of samples to generate
-    - noise_level: float, standard deviation of Gaussian noise
-    - means: list of float, means for each of the 5 features
-    - stds: list of float, standard deviations for each of the 5 features
-    - seed: int, random seed for reproducibility
-    - missing_values: bool, whether to include missing values randomly
-    
-    Returns:
-    - dict with 'X' (features) and 'y' (targets)
+    """Generate a synthetic 5D regression dataset with optional noise and missing values.
+
+    Parameters
+    ----------
+    n_samples : int, default=1000
+        Number of samples to generate.
+    means : list of float, default=[0, 0, 0, 0, 0]
+        Mean for each feature.
+    stds : list of float, default=[1, 1, 1, 1, 1]
+        Standard deviation for each feature.
+    noise_level : float, default=0.0
+        Standard deviation of Gaussian noise added to the target.
+    seed : int, default=0
+        Random seed for reproducibility.
+    missing_values : bool, default=False
+        If ``True``, randomly inject NaNs into features or targets.
+    save_path : str or None, optional
+        Destination path to persist the generated dataset (pickle format).
+
+    Returns
+    -------
+    dict
+        Dictionary containing ``'X'`` (features) and ``'y'`` (targets).
     """
     np.random.seed(seed)
     try:

@@ -9,7 +9,12 @@ from main import app
 
 @pytest.fixture(scope="session")
 def client():
-    """Provides a TestClient instance for the FastAPI application.
+    """Create a ``TestClient`` for exercising the FastAPI app.
+
+    Returns
+    -------
+    fastapi.testclient.TestClient
+        Client configured with a fresh upload directory.
     """
     UPLOAD_DIR = "uploaded_data"
     if os.path.exists(UPLOAD_DIR):
@@ -22,7 +27,12 @@ def client():
     shutil.rmtree(UPLOAD_DIR)
 
 def test_health_check(client):
-    """Tests the GET /health endpoint.
+    """Verify that ``GET /health`` responds with expected status fields.
+
+    Parameters
+    ----------
+    client : fastapi.testclient.TestClient
+        Test client fixture configured for the application.
     """
     response = client.get("/health")
     print(response)

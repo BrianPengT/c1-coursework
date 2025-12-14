@@ -26,25 +26,41 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 model, scaler_X, scaler_y, data_path = None, None, None, None
 
 class PredictionInput(BaseModel):
-    """A list of 5 floats representing the input features for prediction."""
+    """Input payload containing five feature values for inference."""
     features: list[float] 
     
     def to_numpy(self):
-        """Check the length of features and convert to a NumPy array (shape: (1, 5)).
+        """Validate and convert features to a NumPy array.
+
+        Returns
+        -------
+        np.ndarray
+            Feature array with shape ``(1, 5)``.
+
+        Raises
+        ------
+        ValueError
+            If the provided feature list does not contain exactly five elements.
         """
         if len(self.features) != 5:
             raise ValueError("Prediction input must contain exactly 5 features.")
         return np.array(self.features).reshape(1, 5)
 
 class TrainConfig(BaseModel):
-    """Configuration parameters for training the interpolator model.
-    
-    Parameters:
-    - max_iterations: int = 200, maximum number of training iterations.
-    - learning_rate: float = 0.001, learning rate for Adam optimizer.
-    - batch_size: int = 256, training batch size.
-    - hidden_depth: int = 3, number of hidden layers in the MLP.
-    - hidden_dim: int = 64, number of neurons in each hidden layer.
+    """Training configuration for the interpolator model.
+
+    Parameters
+    ----------
+    max_iterations : int, default=200
+        Maximum number of training epochs.
+    learning_rate : float, default=0.001
+        Learning rate for the Adam optimizer.
+    batch_size : int, default=256
+        Training batch size.
+    hidden_depth : int, default=3
+        Number of hidden layers in the MLP.
+    hidden_dim : int, default=64
+        Width of each hidden layer in the MLP.
     """
     max_iterations: int = 200
     learning_rate: float = 0.001
@@ -54,20 +70,33 @@ class TrainConfig(BaseModel):
     
 @app.get("/health")
 def health_check():
-    """Health check endpoint to verify that the backend is running.
+    """Health check endpoint.
+
+    Returns
+    -------
+    dict
+        Status information including whether a model is loaded and the current data path.
     """
     return {"status": "ok", "model_loaded": model is not None, "data_path": data_path}
 
 @app.post("/upload")
 async def upload_data(file: UploadFile = File(...)):
-    """Endpoint to upload a .pkl dataset file.
-    
-    Parameters:
-    - file: UploadFile, the .pkl file containing the dataset.
-    
-    Returns:
-    - message: str, confirmation message with the saved file path.
-    - preview: dict, dataset statistics including cleaned sample count and scaler statistics.
+    """Upload a dataset in pickle format and return basic statistics.
+
+    Parameters
+    ----------
+    file : fastapi.UploadFile
+        Pickle file containing a dataset dict with keys ``'X'`` and ``'y'``.
+
+    Returns
+    -------
+    dict
+        Confirmation message and dataset statistics (sample counts and scaler summary).
+
+    Raises
+    ------
+    HTTPException
+        If the file is not a pickle or processing fails.
     """
     global data_path
     if not file.filename.endswith(".pkl"):
@@ -105,13 +134,22 @@ async def upload_data(file: UploadFile = File(...)):
 
 @app.post("/train")
 def train_interpolator(config: TrainConfig):
-    """Endpoint to train the interpolator model using the uploaded dataset.
-    
-    Parameters:
-    - config: TrainConfig, configuration parameters for training.
-    
-    Returns:
-    - message: str, confirmation message after training.
+    """Train the interpolator model using the uploaded dataset.
+
+    Parameters
+    ----------
+    config : TrainConfig
+        Training hyperparameters and architecture settings.
+
+    Returns
+    -------
+    dict
+        Confirmation message including R2 scores for train, validation, and test splits.
+
+    Raises
+    ------
+    HTTPException
+        If no dataset is uploaded or training fails.
     """
     global model, scaler_X, scaler_y, data_path
     if data_path is None:
@@ -150,13 +188,22 @@ def train_interpolator(config: TrainConfig):
 
 @app.post("/predict")
 def predict_interpolation(input_data: PredictionInput):
-    """Endpoint to make a prediction using the trained interpolator model.
-    
-    Parameters:
-    - input_data: PredictionInput, input features for prediction.
-    
-    Returns:
-    - prediction: float, the predicted target value.
+    """Make a prediction using the trained interpolator model.
+
+    Parameters
+    ----------
+    input_data : PredictionInput
+        Input feature values wrapped in a request body.
+
+    Returns
+    -------
+    dict
+        Predicted target value in the ``prediction`` field.
+
+    Raises
+    ------
+    HTTPException
+        If the model is not trained or prediction fails.
     """
     global model, scaler_X, scaler_y
     if model is None or scaler_X is None or scaler_y is None:
