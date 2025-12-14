@@ -35,26 +35,24 @@ cd frontend
 HOST=0.0.0.0 PORT=3000 npm run dev > frontend.log 2>&1 &
 cd ..
 
-# Wait for services (use ss to detect actual listeners)
+# Wait for services (check if ports are listening)
 echo "⏳ Waiting for services..."
-for i in {1..20}; do
-  # Prefer the uvicorn pid detection with "uvicorn" in the process name
-  BACKEND_PID=$(ss -ltnp 2>/dev/null | awk '
-    /:8000 / {
-      if (match($0, /"uvicorn",pid=([0-9]+)/,a)) { print a[1]; exit }
-      if (match($0, /pid=([0-9]+).*uvicorn/,a)) { print a[1]; exit }
-      if (match($0, /pid=([0-9]+)/,a)) { print a[1]; exit }
-    }')
-  FRONTEND_PID=$(ss -ltnp 2>/dev/null | awk '/:3000 / && /pid=/ {match($0,/pid=([0-9]+)/,a); print a[1]; exit}')
-  [[ -n "$BACKEND_PID" && -n "$FRONTEND_PID" ]] && break
+BACKEND_UP=0
+FRONTEND_UP=0
+for i in {1..30}; do
+  # Check if ports are listening (doesn't require root)
+  ss -ltn 2>/dev/null | grep -qE ':8000[[:space:]]' && BACKEND_UP=1
+  ss -ltn 2>/dev/null | grep -qE ':3000[[:space:]]' && FRONTEND_UP=1
+  [[ $BACKEND_UP -eq 1 && $FRONTEND_UP -eq 1 ]] && break
   sleep 0.5
 done
 
-if [[ -z "$BACKEND_PID" || -z "$FRONTEND_PID" ]]; then
+if [[ $BACKEND_UP -eq 0 || $FRONTEND_UP -eq 0 ]]; then
   echo "❌ Services failed to start. Check logs:"
   echo "   tail backend/backend.log frontend/frontend.log"
   exit 1
 fi
+
 
 echo ""
 echo "✅ Application running!"
@@ -67,6 +65,4 @@ echo "📝 Logs: backend/backend.log, frontend/frontend.log"
 echo ""
 echo "🛑 To stop:"
 echo "   pkill -f 'uvicorn main:app|next dev'"
-echo ""
-echo "PIDs: Backend=$BACKEND_PID Frontend=$FRONTEND_PID"
 echo ""
