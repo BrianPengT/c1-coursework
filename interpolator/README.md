@@ -48,10 +48,10 @@ At the project root, run:
 - Backend: http://localhost:8000
 - Backend Docs: http://localhost:8000/docs
 
-## Usage
+## Frontend Usage
 
 1. **Upload** the `.pkl` file via web interface
-2. **Train** with hyperparameters (max_iterations, learning_rate, batch_size, hidden_depth, hidden_dim)
+2. **Train** with hyperparameters (`max_iterations`, `learning_rate`, `batch_size`, `hidden_depth`, `hidden_dim`)
 3. **Predict** by entering 5 feature values
 
 ## Backend Endpoints
@@ -64,7 +64,7 @@ At the project root, run:
 
 ## Documentation
 
-Full documentation available at `docs/` directory. To build docs, run:
+Full documentation available at `docs/` directory. To build docs, run at the project root:
 
 ```bash
 ./build_docs.sh
