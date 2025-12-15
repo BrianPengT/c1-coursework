@@ -23,6 +23,8 @@ class MLP(nn.Module):
         Activation class applied after each linear layer except the last.
     """
     def __init__(self, in_dim: int=5, hidden_layers: List[int]=[64, 64, 64], out_dim: int=1, act: nn.Module=nn.ReLU):
+        """Initialize the MLP architecture.
+        """
         super().__init__()
         
         layers = [nn.Linear(in_dim, hidden_layers[0]), act()]
@@ -55,11 +57,11 @@ def train_model(X_train: np.ndarray, y_train: np.ndarray, X_val: np.ndarray, y_v
         Training batch size.
     max_epochs : int, default=200
         Maximum number of epochs.
-    patience : int or None, optional
+    patience : int or None, default=None
         Number of epochs without validation improvement before early stopping. ``None`` disables early stopping.
-    mlp_kwargs : dict, optional
+    mlp_kwargs : dict, default={}
         Keyword arguments forwarded to ``MLP``.
-    opt_kwargs : dict, optional
+    opt_kwargs : dict, default={}
         Keyword arguments forwarded to ``torch.optim.Adam``.
     seed : int or None, default=0
         Random seed for reproducibility. ``None`` leaves the global seed unchanged.
@@ -155,24 +157,26 @@ def train_model(X_train: np.ndarray, y_train: np.ndarray, X_val: np.ndarray, y_v
 class Interpolator:
     """Provide a scikit-learn-like interface around the PyTorch MLP.
 
-    Parameters
+    Attributes
     ----------
     batch_size : int, default=256
         Training batch size.
     max_epochs : int, default=200
         Maximum number of epochs.
-    patience : int or None, optional
+    patience : int or None, default=None
         Number of epochs without improvement before early stopping. ``None`` disables early stopping.
-    mlp_kwargs : dict, optional
+    mlp_kwargs : dict, default={}
         Keyword arguments for the underlying ``MLP``.
-    opt_kwargs : dict, optional
+    opt_kwargs : dict, default={}
         Keyword arguments for ``torch.optim.Adam``.
-    seed : int or None, optional
+    seed : int or None, default=None
         Random seed for reproducibility. ``None`` leaves the global seed unchanged.
     verbose_epoch : int, default=20
         Epoch interval for verbose output when enabled.
     """
     def __init__(self, **kwargs):
+        """Initialize the Interpolator with training hyperparameters and an empty model.
+        """
         self.kwargs = kwargs
         self.model = None
 
@@ -237,9 +241,9 @@ class Interpolator:
 
         Returns
         -------
-        float
+        mse : float
             Mean squared error.
-        float
+        r2 : float
             R2 score.
         """
         if self.model is None:

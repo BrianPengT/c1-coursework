@@ -12,12 +12,19 @@ split = None
 
 @pytest.fixture(scope="session")
 def shared_tmp(tmp_path_factory):
+    """Generate a shared temporary directory for test artifacts.
+    """
     print("Creating shared temporary directory for tests...")
     return tmp_path_factory.mktemp("shared")
 
 @pytest.mark.dependency()
 def test_data_generator(shared_tmp):
     """Ensure the data generator produces correctly shaped data and handles errors.
+    
+    * Checks for proper error handling with invalid inputs.
+    * Validates that generated data matches expected shapes and contains missing values when specified.
+    * Verifies the consistency of data generated via python function and command line script.
+    * Creates several test pickle files for downstream tests.
 
     Parameters
     ----------
@@ -69,6 +76,9 @@ def test_data_generator(shared_tmp):
 @pytest.mark.dependency(depends=["test_data_generator"])
 def test_load_dataset(shared_tmp):
     """Validate dataset loading logic and error handling paths.
+    
+    * Ensures proper exceptions are raised for invalid files.
+    * Confirms that valid datasets are loaded correctly with expected shapes and no missing values.
 
     Parameters
     ----------
@@ -95,6 +105,10 @@ def test_load_dataset(shared_tmp):
 @pytest.mark.dependency(depends=["test_load_dataset"])
 def test_split_and_standardize(shared_tmp):
     """Check the split-and-standardize utility for correct sizes and scaling.
+    
+    * Validates that improper split sizes raise errors.
+    * Confirms that the resulting splits have expected sizes.
+    * Ensures that training data is standardized to zero mean and unit variance.
 
     Parameters
     ----------
@@ -128,6 +142,11 @@ def test_split_and_standardize(shared_tmp):
 
 @pytest.mark.dependency(depends=["test_split_and_standardize"])
 def test_Interpolator():
+    """Check the Interpolator model's training, prediction, and evaluation.
+    
+    * Validates that predictions and evaluations cannot be made before fitting.
+    * Ensures that after fitting, predictions have the correct shape.
+    """
     print("Testing Interpolator...")
     global split
     X_train, y_train = split['X_train'], split['y_train']

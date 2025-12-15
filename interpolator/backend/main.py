@@ -20,7 +20,6 @@ app.add_middleware(
 )
 
 UPLOAD_DIR = "uploaded_data" 
-os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 # Global model variable
 model, scaler_X, scaler_y, data_path = None, None, None, None
@@ -36,11 +35,6 @@ class PredictionInput(BaseModel):
         -------
         np.ndarray
             Feature array with shape ``(1, 5)``.
-
-        Raises
-        ------
-        ValueError
-            If the provided feature list does not contain exactly five elements.
         """
         if len(self.features) != 5:
             raise ValueError("Prediction input must contain exactly 5 features.")
@@ -49,7 +43,7 @@ class PredictionInput(BaseModel):
 class TrainConfig(BaseModel):
     """Training configuration for the interpolator model.
 
-    Parameters
+    Attributes
     ----------
     max_iterations : int, default=200
         Maximum number of training epochs.
@@ -92,17 +86,22 @@ async def upload_data(file: UploadFile = File(...)):
     -------
     dict
         Confirmation message and dataset statistics (sample counts and scaler summary).
-
-    Raises
-    ------
-    HTTPException
-        If the file is not a pickle or processing fails.
+        
+        * ``'message'`` : str, confirmation message including file path.
+        * ``'preview'`` : dict, dataset statistics including:   
+            * ``'num_samples'`` : int, number of samples in the dataset.
+            * ``'num_features'`` : int, number of features in the dataset.
+            * ``'feature_means'`` : list[float], mean of each feature before standardization.
+            * ``'feature_stds'`` : list[float], standard deviation of each feature before standardization.
+            * ``'target_mean'`` : float, mean of the target variable before standardization.
+            * ``'target_std'`` : float, standard deviation of the target variable before standardization.
     """
     global data_path
     if not file.filename.endswith(".pkl"):
         raise HTTPException(status_code=400, detail="Only .pkl files are supported.")
     
     try:
+        os.makedirs(UPLOAD_DIR, exist_ok=True)
         file_path = os.path.join(UPLOAD_DIR, file.filename)
         with open(file_path, "wb") as f:
             content = await file.read()
@@ -140,16 +139,17 @@ def train_interpolator(config: TrainConfig):
     ----------
     config : TrainConfig
         Training hyperparameters and architecture settings.
+        
+        * ``max_iterations`` : int, maximum number of training epochs, default is 200.
+        * ``learning_rate`` : float, learning rate for the Adam optimizer, default is 0.001.
+        * ``batch_size`` : int, training batch size, default is 256.
+        * ``hidden_depth`` : int, number of hidden layers in the MLP, default is 3.
+        * ``hidden_dim`` : int, width of each hidden layer in the MLP, default is 64.
 
     Returns
     -------
     dict
         Confirmation message including R2 scores for train, validation, and test splits.
-
-    Raises
-    ------
-    HTTPException
-        If no dataset is uploaded or training fails.
     """
     global model, scaler_X, scaler_y, data_path
     if data_path is None:
@@ -194,16 +194,13 @@ def predict_interpolation(input_data: PredictionInput):
     ----------
     input_data : PredictionInput
         Input feature values wrapped in a request body.
+        
+        * ``features`` : list[float], list of five feature values.
 
     Returns
     -------
     dict
         Predicted target value in the ``prediction`` field.
-
-    Raises
-    ------
-    HTTPException
-        If the model is not trained or prediction fails.
     """
     global model, scaler_X, scaler_y
     if model is None or scaler_X is None or scaler_y is None:

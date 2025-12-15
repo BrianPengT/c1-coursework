@@ -24,7 +24,7 @@ def generate_dataset(n_samples: int=1000,
         Random seed for reproducibility.
     missing_values : bool, default=False
         If ``True``, randomly inject NaNs into features or targets.
-    save_path : str or None, optional
+    save_path : str or None, default=None
         Destination path to persist the generated dataset (pickle format).
 
     Returns
@@ -72,6 +72,25 @@ def generate_dataset(n_samples: int=1000,
 
 
 def main():
+    """Command-line interface for generating a synthetic 5D dataset.
+    
+    Arguments
+    ----------
+    -n --samples : int, default=1000
+        Number of samples to generate.
+    -m --means : float (5 values), default=[0, 0, 0, 0, 0]
+        Means for each of the 5 features.
+    -s --stds : float (5 values), default=[1, 1, 1, 1, 1]
+        Standard deviations for each of the 5 features.
+    -o --output : str, default='sample_dataset.pkl'
+        Output file path.
+    --noise : float, default=0.0
+        Noise level.
+    --seed : int, default=0
+        Random seed.
+    --missing : flag
+        Include missing values in the dataset.
+    """
     parser = argparse.ArgumentParser(description='Generate synthetic 5D dataset')
     parser.add_argument('-n', '--samples', type=int, default=1000,
                         help='Number of samples to generate (default: 1000)')

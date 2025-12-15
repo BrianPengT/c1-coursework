@@ -6,7 +6,7 @@ import pickle
 N_FEATURES = 5
 
 def load_dataset(filepath: str):
-    """Load a 5D dataset from disk, validate dimensions, and drop missing rows.
+    """Load a 5D dataset, validate dimensions, and drop missing rows.
 
     Parameters
     ----------
@@ -15,9 +15,9 @@ def load_dataset(filepath: str):
 
     Returns
     -------
-    np.ndarray
+    X_clean : np.ndarray
         Cleaned feature array with shape ``(n_samples_clean, 5)``.
-    np.ndarray
+    y_clean : np.ndarray
         Cleaned target array with shape ``(n_samples_clean, 1)``.
     """
     print(f"Loading data from {filepath}...")
@@ -60,9 +60,9 @@ def split_and_standardize(X: np.ndarray, y: np.ndarray, test_size: float=0.2, va
     Parameters
     ----------
     X : np.ndarray
-        Cleaned feature array.
+        Cleaned feature array with shape ``(n_samples_clean, 5)``.
     y : np.ndarray
-        Cleaned target array.
+        Cleaned target array with shape ``(n_samples_clean, 1)``.
     test_size : float, default=0.2
         Proportion of samples assigned to the test split.
     val_size : float, default=0.2

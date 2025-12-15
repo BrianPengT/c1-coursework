@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.urls]
-"Documentation" = "https://to-be-configured-later" # To be configured later
+# "Documentation" = "docs/build/html/index.html"
 "Source" = "https://gitlab.developers.cam.ac.uk/phy/data-intensive-science-mphil/assessments/c1_coursework/tp534"
 
 [tool.setuptools.packages.find]

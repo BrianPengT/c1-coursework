@@ -40,8 +40,12 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Test coverage
+# Pytest
+.pytest_cache/
 htmlcov/
 .coverage
 
 tmp/
+
+# Docs
+docs/build/

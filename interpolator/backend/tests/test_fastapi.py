@@ -14,7 +14,6 @@ def client():
     Returns
     -------
     fastapi.testclient.TestClient
-        Client configured with a fresh upload directory.
     """
     UPLOAD_DIR = "uploaded_data"
     if os.path.exists(UPLOAD_DIR):
