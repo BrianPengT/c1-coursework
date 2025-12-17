@@ -43,6 +43,12 @@ At the project root, run:
 ./start.sh
 ```
 
+If you have Docker, you can alternatively run:
+
+```bash
+./start_docker.sh
+```
+
 **Access:**
 - Frontend: http://localhost:3000
 - Backend: http://localhost:8000
